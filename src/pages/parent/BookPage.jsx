@@ -10,6 +10,7 @@ import {
   useCreateBookingMutation,
   useLockSlotMutation,
   useReleaseLockMutation,
+  useGetMyBookingsQuery,
 } from '../../api/bookingApi';
 import { useGetLegalVersionsQuery } from '../../api/userApi';
 import { loginUser, registerUser, verifyOtpApi } from '../../api/authApi';
@@ -147,9 +148,11 @@ const BookingSummaryStrip = ({ detail, service, slot, format, lng }) => {
 // Remaining spots are only mentioned when 5 or fewer are left (total seats are never
 // shown); at 0 the event reads as fully booked and booking is blocked.
 const EVENT_SPOTS_VISIBLE_MAX = 5;
-const EventSpotsNotice = ({ service, t }) => {
+// `ownHold`: the viewer has an unpaid hold on this event. It counts toward spots_left, but
+// booking again replaces it (see createBooking), so it's added back for display and gating.
+const EventSpotsNotice = ({ service, t, ownHold = false }) => {
   if (!service) return null;
-  const spotsLeft = service.spots_left;
+  const spotsLeft = typeof service.spots_left === 'number' ? service.spots_left + (ownHold ? 1 : 0) : service.spots_left;
   const isFull = typeof spotsLeft === 'number' && spotsLeft <= 0;
   const showCount = typeof spotsLeft === 'number' && spotsLeft > 0 && spotsLeft <= EVENT_SPOTS_VISIBLE_MAX;
   const venue = formatEventVenue(service);
@@ -828,7 +831,13 @@ const BookPage = () => {
   const healthFlow = selectedService?.cluster === 'FOR_BABY' ? 'B' : 'A';
   const isEventBooking = selectedService?.cluster === 'EVENT';
   // No spots left → booking is disabled (the server also rejects it with 409).
-  const eventFull = isEventBooking && typeof selectedService?.spots_left === 'number' && selectedService.spots_left <= 0;
+  // The viewer's own unpaid hold doesn't count against them — booking again replaces it.
+  const { data: myBookings } = useGetMyBookingsQuery(undefined, { skip: !user || !isEventBooking });
+  const hasOwnHold = isEventBooking && !!myBookings?.some(
+    (b) => b.service_id === selectedService?.id && b.status === 'PENDING_PAYMENT',
+  );
+  const eventFull = isEventBooking && typeof selectedService?.spots_left === 'number'
+    && selectedService.spots_left + (hasOwnHold ? 1 : 0) <= 0;
   // A free event has nothing to invoice and nothing to withdraw from — the
   // backend skips both entirely for a $0 booking, so the UI does too.
   const isFreeEvent = isEventBooking && Number(selectedService?.price) === 0;
@@ -1062,7 +1071,7 @@ const BookPage = () => {
           <div className="px-6 pt-6 pb-4 border-b border-[#c5ceba]">
             <StepIndicator step={STEPS.ACCOUNT} signedIn={false} />
             <BookingSummaryStrip detail={detail} service={selectedService} slot={selectedSlot} format={selectedFormat} lng={lng} />
-            {isEventBooking && <EventSpotsNotice service={selectedService} t={t} />}
+            {isEventBooking && <EventSpotsNotice service={selectedService} t={t} ownHold={hasOwnHold} />}
           </div>
 
           <div className="p-5">
@@ -1140,7 +1149,7 @@ const BookPage = () => {
           <div className="p-5 border-b border-[#c5ceba]">
             <BookingSummaryStrip detail={detail} service={selectedService} slot={selectedSlot} format={selectedFormat} lng={lng} />
             {isEventBooking && (
-              <EventSpotsNotice service={selectedService} t={t} />
+              <EventSpotsNotice service={selectedService} t={t} ownHold={hasOwnHold} />
             )}
 
             {!isFreeEvent && (
