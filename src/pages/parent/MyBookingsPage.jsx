@@ -109,7 +109,7 @@ const BookingCard = ({ booking, onViewDetails }) => {
   }, [booking.expert_id, booking.service_id]);
 
   // Re-render every 30 s while the cancel panel is open so the refund message
-  // can't go stale across a refund boundary (e.g. the 7-day mark for events).
+  // can't go stale across a refund boundary (e.g. the 48 h / 7-day event deadline).
   const [, setTick] = useState(0);
   useEffect(() => {
     if (!showCancel) return undefined;
@@ -122,7 +122,7 @@ const BookingCard = ({ booking, onViewDetails }) => {
   const hrs             = hoursUntil(booking.scheduled_at);
   const isFuture        = hrs > 0;
   // Sessions can't be changed inside the 12 h lockout. Events have no lockout —
-  // a parent may cancel any time before the start (the 7-day rule only decides
+  // a parent may cancel any time before the start (the event deadline only decides
   // the refund) — and can never be rescheduled.
   const canCancel       = booking.status === 'CONFIRMED' && isFuture && (isEvent || hrs >= 12);
   const inLockoutWindow = !isEvent && booking.status === 'CONFIRMED' && isFuture && hrs < 12;
@@ -132,12 +132,14 @@ const BookingCard = ({ booking, onViewDetails }) => {
   // Same refund logic cancelBooking() applies — the parent must see the real
   // outcome BEFORE confirming.
   const expectedRefundPct = refundPercentIfCancelledNow(booking);
+  // Online and in-person events have different deadlines — name the one that applies.
+  const eventKeySuffix  = booking.format === 'ONLINE' ? 'Online' : '';
   const refundTierMsg = isEvent
     ? (isFree
         ? t('card.refundEventFree')
         : expectedRefundPct === 100
-          ? t('card.refundEventFull', { amount: fullAmount ? ` (${fullAmount})` : '' })
-          : t('card.refundEventNone'))
+          ? t(`card.refundEventFull${eventKeySuffix}`, { amount: fullAmount ? ` (${fullAmount})` : '' })
+          : t(`card.refundEventNone${eventKeySuffix}`))
     : (expectedRefundPct === 100
         ? t('card.refundFull', { amount: fullAmount ? ` (${fullAmount})` : '' })
         : expectedRefundPct === 50
@@ -189,7 +191,7 @@ const BookingCard = ({ booking, onViewDetails }) => {
       // was open), say so plainly rather than leave a wrong impression.
       if (typeof result?.refund_percent === 'number' && result.refund_percent !== expectedRefundPct && !isFree) {
         toast(result.refund_percent === 0
-          ? t(isEvent ? 'card.refundEventNone' : 'card.refundNone')
+          ? t(isEvent ? `card.refundEventNone${eventKeySuffix}` : 'card.refundNone')
           : t(result.refund_percent === 100 ? 'card.refundFull' : 'card.refundHalf', { amount: '' }),
         { duration: 8000 });
       }

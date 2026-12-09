@@ -52,7 +52,10 @@ export function formatTimeWithZone(isoStr, userTimezone, lng = 'en') {
 // ─── Event vs. session bookings ────────────────────────────────────────────
 // Events (service.cluster === 'EVENT') have their own refund policy, wording
 // and CTAs. Mirrors cancelBooking() in booking.controller.js — keep in sync.
-export const EVENT_FULL_REFUND_HOURS = 7 * 24; // ≥ 168 h → full refund, else none
+// Full refund up to this many hours before the start, nothing after.
+export function eventFullRefundHours(format) {
+  return format === 'ONLINE' ? 48 : 7 * 24;
+}
 
 export function isEventBooking(booking) {
   return booking?.service?.cluster === 'EVENT';
@@ -67,7 +70,7 @@ export function isFreeBooking(booking) {
 export function refundPercentIfCancelledNow(booking) {
   const hrs = hoursUntil(booking.scheduled_at);
   const tier = isEventBooking(booking)
-    ? (hrs >= EVENT_FULL_REFUND_HOURS ? 100 : 0)
+    ? (hrs >= eventFullRefundHours(booking.format) ? 100 : 0)
     : (hrs >= 24 ? 100 : hrs >= 12 ? 50 : 0);
   return Math.min(tier, booking.min_refund_percent ?? 100);
 }

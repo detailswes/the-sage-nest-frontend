@@ -132,6 +132,21 @@ const CLUSTER_BADGE_CLS = {
   EVENT:       'bg-violet-100 text-violet-700',
 };
 
+// "What attendees will learn" on an event: up to 6 heading + description pairs, the first 2
+// required. Mirrors utils/eventLearningPoints.js on the backend.
+const LEARNING_SLOTS = 6;
+const LEARNING_REQUIRED = 2;
+const LEARNING_HEADING_MAX = 80;
+const LEARNING_DESCRIPTION_MAX = 250;
+const blankPoints = () => Array.from({ length: LEARNING_SLOTS }, () => ({ heading: '', description: '' }));
+const toFormPoints = (points) => {
+  const rows = blankPoints();
+  (Array.isArray(points) ? points : []).slice(0, LEARNING_SLOTS).forEach((p, i) => {
+    rows[i] = { heading: p?.heading || '', description: p?.description || '' };
+  });
+  return rows;
+};
+
 const EMPTY_FORM = {
   title: '', description: '',
   duration_minutes: '', price: '', currency: 'EUR',
@@ -139,7 +154,28 @@ const EMPTY_FORM = {
   event_starts_at: '', capacity: '',
   event_venue_name: '', event_address: '', event_postcode: '', event_city: '',
   video_link: '',
+  learning_points: blankPoints(), baby_welcome: false, stroller_access: false,
 };
+
+// On/off switch — same look as the notification settings.
+const Toggle = ({ checked, onChange, label, hint }) => (
+  <div className="flex items-start justify-between gap-4 rounded-lg border border-[#E4E7E4] bg-white px-4 py-3">
+    <div>
+      <p className="text-sm font-medium text-[#1F2933]">{label}</p>
+      {hint && <p className="mt-0.5 text-xs text-gray-400">{hint}</p>}
+    </div>
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={() => onChange(!checked)}
+      className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#445446] focus:ring-offset-2 ${checked ? 'bg-[#445446]' : 'bg-gray-200'}`}
+    >
+      <span className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow ring-0 transition-transform duration-200 ${checked ? 'translate-x-5' : 'translate-x-0'}`} />
+    </button>
+  </div>
+);
 
 const Spinner = ({ className = 'w-4 h-4' }) => (
   <div className={`${className} rounded-full border-2 border-current border-t-transparent animate-spin`} />
@@ -167,6 +203,9 @@ function withDraft(svc) {
     event_postcode:   d.event_postcode   ?? svc.event_postcode,
     event_city:       d.event_city       ?? svc.event_city,
     video_link:       d.video_link       ?? svc.video_link,
+    learning_points:  d.learning_points  ?? svc.learning_points,
+    baby_welcome:     d.baby_welcome     ?? svc.baby_welcome,
+    stroller_access:  d.stroller_access  ?? svc.stroller_access,
   };
 }
 
@@ -289,6 +328,26 @@ const ServicesSection = () => {
     setFormErrors((fe) => ({ ...fe, [name]: '' }));
   };
 
+  const setLearningPoint = (index, field, value) => {
+    setForm((f) => ({
+      ...f,
+      learning_points: f.learning_points.map((p, i) => (i === index ? { ...p, [field]: value } : p)),
+    }));
+    setFormErrors((fe) => ({ ...fe, learning_points: '' }));
+  };
+
+  // Rows shown: the 2 required ones, plus any the expert added or that already
+  // hold content (never hide a filled row).
+  const lastFilledLearning = form.learning_points.reduce((acc, p, i) => ((p.heading || p.description) ? i : acc), -1);
+  const visibleLearning = Math.min(LEARNING_SLOTS, Math.max(LEARNING_REQUIRED, form.learning_visible ?? 0, lastFilledLearning + 1));
+  const removeLastLearningPoint = (index) => {
+    setForm((f) => ({
+      ...f,
+      learning_visible: index,
+      learning_points: f.learning_points.map((p, i) => (i === index ? { heading: '', description: '' } : p)),
+    }));
+  };
+
   const subregionOptions = getSubregions(countryKey, regionSelect);
 
   const addAreaPair = () => {
@@ -371,6 +430,19 @@ const ServicesSection = () => {
       }
       if (form.format === 'ONLINE' && form.video_link.trim() && !/^https?:\/\/.+/i.test(form.video_link.trim()))
         errs.video_link = t('services.validation.videoLinkInvalid');
+      // Points 1–2 are required; 3–6 are optional but must be complete if started.
+      const pointErrs = {};
+      form.learning_points.forEach((p, i) => {
+        const h = p.heading.trim(), d = p.description.trim();
+        if (i < LEARNING_REQUIRED ? (!h || !d) : ((h || d) && !(h && d)))
+          pointErrs[i] = true;
+      });
+      if (Object.keys(pointErrs).length > 0) {
+        errs.learning_points = form.learning_points.slice(0, LEARNING_REQUIRED).some((p) => !p.heading.trim() && !p.description.trim())
+          ? t('services.validation.learningPointsRequired')
+          : t('services.validation.learningPointIncomplete');
+        errs.learning_point_rows = pointErrs;
+      }
     }
     return errs;
   };
@@ -413,6 +485,9 @@ const ServicesSection = () => {
       event_postcode:   svc.event_postcode || '',
       event_city:       svc.event_city || '',
       video_link:       svc.video_link || '',
+      learning_points:  toFormPoints(svc.learning_points),
+      baby_welcome:     !!svc.baby_welcome,
+      stroller_access:  !!svc.stroller_access,
     });
     setFormErrors({});
     setRegionSelect('');
@@ -444,6 +519,9 @@ const ServicesSection = () => {
       event_postcode:   effective.event_postcode || '',
       event_city:       effective.event_city || '',
       video_link:       effective.video_link || '',
+      learning_points:  toFormPoints(effective.learning_points),
+      baby_welcome:     !!effective.baby_welcome,
+      stroller_access:  !!effective.stroller_access,
     });
     setFormErrors({});
     setRegionSelect('');
@@ -487,6 +565,11 @@ const ServicesSection = () => {
           event_postcode:  form.format === 'IN_PERSON' ? form.event_postcode.trim() : null,
           event_city:      form.format === 'IN_PERSON' ? form.event_city.trim() : null,
           video_link:      form.format === 'ONLINE' ? (form.video_link.trim() || null) : null,
+          learning_points: form.learning_points
+            .map((p) => ({ heading: p.heading.trim(), description: p.description.trim() }))
+            .filter((p) => p.heading || p.description),
+          baby_welcome:    form.baby_welcome,
+          stroller_access: form.format === 'IN_PERSON' && form.stroller_access,
         }),
       };
       const result = editingId
@@ -868,6 +951,85 @@ const ServicesSection = () => {
                   </div>
                 )}
                 <p className="sm:col-span-2 text-xs text-gray-400">{t('services.form.eventHint')}</p>
+              </div>
+            )}
+
+            {/* What attendees will learn (2–6 points) + family-friendly switches — events only */}
+            {isEventForm && (
+              <div className="space-y-4">
+                <div>
+                  <p className="text-sm font-medium text-[#1F2933]">
+                    {t('services.form.learningTitle')} <span className="text-red-400">*</span>
+                  </p>
+                  <p className="mt-0.5 text-xs text-gray-400">{t('services.form.learningHint')}</p>
+                </div>
+                <div className="space-y-3">
+                  {form.learning_points.slice(0, visibleLearning).map((p, i) => {
+                    const rowErr = !!formErrors.learning_point_rows?.[i];
+                    return (
+                      <div key={i} className="rounded-lg border border-[#E4E7E4] bg-[#F5F7F5]/60 p-3 space-y-2">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-[#445446]">
+                          {t('services.form.learningPointLabel', { n: i + 1 })}
+                          {i >= LEARNING_REQUIRED && (
+                            <span className="ml-1.5 font-normal normal-case tracking-normal text-gray-400">({t('services.form.learningOptional')})</span>
+                          )}
+                          {i >= LEARNING_REQUIRED && i === visibleLearning - 1 && (
+                            <button
+                              type="button"
+                              onClick={() => removeLastLearningPoint(i)}
+                              className="float-right text-xs font-semibold normal-case tracking-normal text-[#445446] hover:underline"
+                            >
+                              {t('services.form.learningRemove')}
+                            </button>
+                          )}
+                        </p>
+                        <input
+                          type="text"
+                          value={p.heading}
+                          onChange={(e) => setLearningPoint(i, 'heading', e.target.value)}
+                          maxLength={LEARNING_HEADING_MAX}
+                          aria-label={`${t('services.form.learningPointLabel', { n: i + 1 })} – ${t('services.form.learningHeadingLabel')}`}
+                          placeholder={t('services.form.learningHeadingPlaceholder')}
+                          className={inputClass(rowErr && !p.heading.trim())}
+                        />
+                        <textarea
+                          value={p.description}
+                          onChange={(e) => setLearningPoint(i, 'description', e.target.value)}
+                          maxLength={LEARNING_DESCRIPTION_MAX}
+                          rows={2}
+                          aria-label={`${t('services.form.learningPointLabel', { n: i + 1 })} – ${t('services.form.learningDescriptionLabel')}`}
+                          placeholder={t('services.form.learningDescriptionPlaceholder')}
+                          className={`${inputClass(rowErr && !p.description.trim())} resize-none`}
+                        />
+                        <p className="text-right text-xs text-gray-400">{p.description.length}/{LEARNING_DESCRIPTION_MAX}</p>
+                      </div>
+                    );
+                  })}
+                </div>
+                {visibleLearning < LEARNING_SLOTS && (
+                  <button
+                    type="button"
+                    onClick={() => setForm((f) => ({ ...f, learning_visible: visibleLearning + 1 }))}
+                    className="text-sm font-medium text-[#445446] hover:underline"
+                  >
+                    + {t('services.form.learningAddMore')}
+                  </button>
+                )}
+                {formErrors.learning_points && <p className="text-xs text-red-500">{formErrors.learning_points}</p>}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <Toggle
+                    checked={form.baby_welcome}
+                    onChange={(v) => setForm((f) => ({ ...f, baby_welcome: v }))}
+                    label={t('services.form.babyWelcomeLabel')}
+                    hint={t('services.form.babyWelcomeHint')}
+                  />
+                  {form.format === 'IN_PERSON' && <Toggle
+                    checked={form.stroller_access}
+                    onChange={(v) => setForm((f) => ({ ...f, stroller_access: v }))}
+                    label={t('services.form.strollerAccessLabel')}
+                    hint={t('services.form.strollerAccessHint')}
+                  />}
+                </div>
               </div>
             )}
 

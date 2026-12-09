@@ -67,6 +67,10 @@ const formatDate = (iso) =>
 const getInitials = (name) =>
   name ? name.trim().split(/\s+/).map((n) => n[0]).join("").slice(0, 2).toUpperCase() : "?";
 
+// "1. Heading — description" per line, for the service review cards.
+const fmtLearningPoints = (pts) =>
+  Array.isArray(pts) && pts.length ? pts.map((p, i) => `${i + 1}. ${p.heading} — ${p.description}`).join("\n") : null;
+
 const isInsuranceExpired = (iso) => iso && new Date(iso) <= new Date();
 
 // ─── Small sub-components ─────────────────────────────────────────────────────
@@ -141,7 +145,7 @@ const AdminExpertDetailSection = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { t, i18n } = useTranslation("adminDashboard");
-
+  const yesNo = (v) => (v ? t("expertDetail.services.toggleOn") : t("expertDetail.services.toggleOff"));
   // ── Tabs ──────────────────────────────────────────────────────────────────────
   const [searchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState(() => {
@@ -1135,6 +1139,9 @@ const AdminExpertDetailSection = () => {
                             { key: "EventPostcode", live: svc.event_postcode || null, proposed: svc.draft.event_postcode || null },
                             { key: "EventCity", live: svc.event_city || null, proposed: svc.draft.event_city || null },
                             { key: "VideoLink", live: svc.video_link || null, proposed: svc.draft.video_link || null },
+                            { key: "LearningPoints", live: fmtLearningPoints(svc.learning_points), proposed: fmtLearningPoints(svc.draft.learning_points ?? svc.learning_points) },
+                            { key: "BabyWelcome", live: yesNo(svc.baby_welcome), proposed: yesNo(svc.draft.baby_welcome ?? svc.baby_welcome) },
+                            { key: "StrollerAccess", live: yesNo(svc.stroller_access), proposed: yesNo(svc.draft.stroller_access ?? svc.stroller_access) },
                           ] : []),
                         ];
                         return (
@@ -1148,7 +1155,7 @@ const AdminExpertDetailSection = () => {
                                   return (
                                     <div key={key}>
                                       <p className="text-xs font-medium text-gray-400 mb-0.5">{t(`expertDetail.services.diffFields.${key}`)}</p>
-                                      <p className={`text-sm leading-relaxed ${changed ? "text-[#1F2933]" : "text-gray-400"}`}>
+                                      <p className={`text-sm leading-relaxed whitespace-pre-line ${changed ? "text-[#1F2933]" : "text-gray-400"}`}>
                                         {live || <span className="italic text-gray-300">—</span>}
                                       </p>
                                     </div>
@@ -1162,7 +1169,7 @@ const AdminExpertDetailSection = () => {
                                   return (
                                     <div key={key}>
                                       <p className="text-xs font-medium text-gray-400 mb-0.5">{t(`expertDetail.services.diffFields.${key}`)}</p>
-                                      <p className={`text-sm leading-relaxed ${changed ? "font-medium text-amber-800 bg-amber-100/60 px-1.5 py-0.5 rounded" : "text-gray-400"}`}>
+                                      <p className={`text-sm leading-relaxed whitespace-pre-line ${changed ? "font-medium text-amber-800 bg-amber-100/60 px-1.5 py-0.5 rounded" : "text-gray-400"}`}>
                                         {proposed || <span className="italic text-gray-300">—</span>}
                                       </p>
                                     </div>

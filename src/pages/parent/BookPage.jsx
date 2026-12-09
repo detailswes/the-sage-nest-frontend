@@ -684,7 +684,8 @@ const BookPage = () => {
       return;
     }
     setSelectedService(svc);
-    const fmt = formatParam || svc.format;
+    // An event's format is fixed by the expert — a ?format= link can't override it.
+    const fmt = svc.cluster === 'EVENT' ? (svc.format || formatParam) : (formatParam || svc.format);
     if (fmt) setSelectedFormat(fmt);
     if (svc.cluster === 'EVENT') {
       // An event has one fixed date/time set by the expert — there's nothing
@@ -1297,7 +1298,7 @@ const BookPage = () => {
           <div className="px-5 pb-4">
             <div className="p-3 bg-[#f0f2ed] border border-[#c5ceba] rounded-lg text-xs text-[#1F2933] leading-relaxed">
               <p className="font-semibold text-[#445446] uppercase tracking-wide mb-1">{t('confirmStep.eventCancellationTitle')}</p>
-              <p><Trans i18nKey="confirmStep.eventCancellationBody" ns="parentBookings" components={[<strong />]} /></p>
+              <p><Trans i18nKey="confirmStep.eventCancellationBody" ns="parentBookings" components={[<strong />, <strong />, <strong />]} /></p>
             </div>
           </div>
         )}
