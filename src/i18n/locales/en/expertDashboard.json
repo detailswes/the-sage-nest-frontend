@@ -501,7 +501,21 @@
       "videoLinkLabel": "Video call link",
       "videoLinkPlaceholder": "e.g. https://zoom.us/j/...",
       "videoLinkHint": "Sent to parents only in their reminder email, 24 hours before the event — never in the booking confirmation. Add it at least 36 hours before the event, or we'll email you a reminder to add it.",
-      "eventFreePriceHint": "Events can be free — set 0 for a complimentary event."
+      "eventFreePriceHint": "Events can be free — set 0 for a complimentary event.",
+      "learningTitle": "What attendees will learn",
+      "learningHint": "Add at least 2 and up to 6 points. They appear on the event page.",
+      "learningPointLabel": "Point {{n}}",
+      "learningAddMore": "Add another point",
+      "learningRemove": "Remove",
+      "learningOptional": "optional",
+      "learningHeadingLabel": "Heading",
+      "learningDescriptionLabel": "Description",
+      "learningHeadingPlaceholder": "Heading, e.g. Safe holding techniques",
+      "learningDescriptionPlaceholder": "A short description of what attendees will learn",
+      "babyWelcomeLabel": "Babies welcome",
+      "babyWelcomeHint": "Turn on if parents can bring their baby to the event.",
+      "strollerAccessLabel": "Stroller access",
+      "strollerAccessHint": "Turn on if the venue can be reached with a stroller."
     },
     "validation": {
       "titleRequired": "Title is required",
@@ -523,7 +537,9 @@
       "eventAddressRequired": "Street address is required for in-person events",
       "eventPostcodeRequired": "Postcode is required for in-person events",
       "eventCityRequired": "City is required for in-person events",
-      "videoLinkInvalid": "Video link must be a valid URL starting with http:// or https://"
+      "videoLinkInvalid": "Video link must be a valid URL starting with http:// or https://",
+      "learningPointsRequired": "Add at least 2 learning points, each with a heading and a description.",
+      "learningPointIncomplete": "Fill in both the heading and the description of a learning point, or leave it empty."
     },
     "empty": {
       "title": "No services yet",

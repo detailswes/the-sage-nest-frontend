@@ -82,7 +82,9 @@
     "withdrawalRequiredError": "Please confirm the early-performance consent to reschedule into the next 14 days.",
     "onlineReminderEvent": "The link to join will be sent by email 24 h before the event.",
     "refundEventFull": "You'll receive a full refund{{amount}} — you are cancelling at least 7 days before the event.",
+    "refundEventFullOnline": "You'll receive a full refund{{amount}} — you are cancelling at least 48 hours before the event.",
     "refundEventNone": "No refund will be issued — you are cancelling less than 7 days before the event, so the event cancellation policy applies. Your place will be released.",
+    "refundEventNoneOnline": "No refund will be issued — you are cancelling less than 48 hours before the event, so the event cancellation policy applies. Your place will be released.",
     "refundEventFree": "This is a free event, so there is nothing to refund and no cancellation penalty applies.",
     "refundNone": "No refund will be issued — cancellation is less than 12 hours before your session."
   },
@@ -233,7 +235,7 @@
     "why": "Why am I asked this?",
     "whyBody": "By law you have 14 days from confirming a booking to change your mind and get a refund. Your chosen date falls inside those 14 days, so we need you to confirm you still want it. Nothing changes about your session time. Once it has taken place, the 14-day right no longer applies.",
     "eventLabel": "I understand that this event takes place on a specific date and that the 14-day right of withdrawal does not apply. My cancellation options are shown in the summary and in the Event Terms.",
-    "eventWhyBody": "By law, the 14-day right of withdrawal does not apply to events on a fixed date, because your place is reserved for you and cannot be reallocated at the last minute. You can still cancel with a full refund up to 7 days before."
+    "eventWhyBody": "By law, the 14-day right of withdrawal does not apply to events on a fixed date, because your place is reserved for you and cannot be reallocated at the last minute. You can still cancel with a full refund up to 48 hours before (online events) or up to 7 days before (in-person events)."
   },
   "confirmStep": {
     "back": "Back to booking details",
@@ -254,7 +256,7 @@
     "preparingBtn": "Preparing payment…",
     "eventHealthcareNotice": "Sage Nest is a booking platform. This event is organised by an independent professional, with whom you enter into the contract directly. Events are informational and do not replace a medical visit or healthcare consultation.",
     "eventCancellationTitle": "CANCELLATION",
-    "eventCancellationBody": "Full refund if you cancel at least 7 days before the event. <0>If you cancel within 7 days of the event, no refund is available</0>, but you can transfer your place to another adult.",
+    "eventCancellationBody": "<0>Online events:</0> full refund if you cancel at least 48 hours before the event. <1>In-person events:</1> full refund if you cancel at least 7 days before the event. <2>After these deadlines no refund is available</2>, but you can transfer your place to another adult.",
     "labelEvent": "Event",
     "labelType": "Type",
     "labelOrganizer": "Organised by",
@@ -384,15 +386,6 @@
   },
   "eventCancellationPolicy": {
     "compactPrefix": "Event cancellation policy: ",
-    "compactBody": "at least 7 days before the event → full refund · less than 7 days before → no refund · event cancelled by the expert → full refund · free events → no penalty",
-    "freeBody": "this is a free event, so there is nothing to refund and no cancellation penalty applies. Please cancel as soon as possible so your place can go to another parent.",
-    "intro": "The following cancellation policy applies to event bookings:",
-    "tier1Label": "At least 7 days",
-    "tier1Suffix": " before the event → Full refund",
-    "tier2Label": "Less than 7 days",
-    "tier2Suffix": " before the event → No refund",
-    "expertCancelNote": "If the expert cancels the event, you will always receive a <1>full refund</1> regardless of timing. Free events carry no cancellation penalty.",
-    "noReschedule": "Event bookings can't be rescheduled — if you can no longer attend, please cancel so your place can go to another parent.",
-    "footer": "Cancellations are processed based on the time your request is received by Sage Nest. Full details are in the Event Terms you accepted at booking."
+    "freeBody": "this is a free event, so there is nothing to refund and no cancellation penalty applies. Please cancel as soon as possible so your place can go to another parent."
   }
 }

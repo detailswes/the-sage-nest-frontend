@@ -608,6 +608,8 @@
       "rejectError": "Failed to reject service.",
       "eventSpots_one": "{{count}} spot",
       "eventSpots_other": "{{count}} spots",
+      "toggleOn": "Yes",
+      "toggleOff": "No",
       "diffFields": {
         "Title": "Title",
         "Description": "Description",
@@ -622,7 +624,10 @@
         "EventAddress": "Street address",
         "EventPostcode": "Postcode",
         "EventCity": "City",
-        "VideoLink": "Video call link"
+        "VideoLink": "Video call link",
+        "LearningPoints": "What attendees will learn",
+        "BabyWelcome": "Babies welcome",
+        "StrollerAccess": "Stroller access"
       }
     },
     "stripe": {
@@ -880,8 +885,10 @@
       "tierFull": "full refund (>24 h)",
       "tierHalf": "50% refund (12–24 h)",
       "tierNone": "no refund (<12 h)",
-      "tierEventFull": "full refund (≥7 days, event)",
-      "tierEventNone": "no refund (<7 days, event)",
+      "tierEventFull": "full refund (≥7 days, in-person event)",
+      "tierEventNone": "no refund (<7 days, in-person event)",
+      "tierEventOnlineFull": "full refund (≥48 h, online event)",
+      "tierEventOnlineNone": "no refund (<48 h, online event)",
       "errGtZero": "Amount must be greater than 0.",
       "errExceedsTotal": "Amount cannot exceed the booking total ({{amount}}).",
       "errOverrideRequired": "An override reason is required when the amount deviates from the cancellation policy.",

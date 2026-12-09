@@ -501,7 +501,21 @@
       "videoLinkLabel": "Link della videochiamata",
       "videoLinkPlaceholder": "es. https://zoom.us/j/...",
       "videoLinkHint": "Viene inviato ai genitori solo nell'email di promemoria, 24 ore prima dell'evento — mai nella conferma di prenotazione. Aggiungilo almeno 36 ore prima dell'evento, altrimenti ti invieremo un promemoria per aggiungerlo.",
-      "eventFreePriceHint": "Gli eventi possono essere gratuiti: imposta 0 per un evento gratuito."
+      "eventFreePriceHint": "Gli eventi possono essere gratuiti: imposta 0 per un evento gratuito.",
+      "learningTitle": "Cosa impareranno i partecipanti",
+      "learningHint": "Aggiungi da 2 a 6 punti. Compaiono nella pagina dell'evento.",
+      "learningPointLabel": "Punto {{n}}",
+      "learningAddMore": "Aggiungi un altro punto",
+      "learningRemove": "Rimuovi",
+      "learningOptional": "facoltativo",
+      "learningHeadingLabel": "Titolo",
+      "learningDescriptionLabel": "Descrizione",
+      "learningHeadingPlaceholder": "Titolo, es. Tecniche per tenere in braccio in sicurezza",
+      "learningDescriptionPlaceholder": "Breve descrizione di ciò che i partecipanti impareranno",
+      "babyWelcomeLabel": "Neonati benvenuti",
+      "babyWelcomeHint": "Attiva se i genitori possono portare il neonato all'evento.",
+      "strollerAccessLabel": "Accesso con passeggino",
+      "strollerAccessHint": "Attiva se il luogo è raggiungibile con il passeggino."
     },
     "validation": {
       "titleRequired": "Il titolo è obbligatorio",
@@ -523,7 +537,9 @@
       "eventAddressRequired": "L'indirizzo è richiesto per gli eventi in presenza",
       "eventPostcodeRequired": "Il CAP è richiesto per gli eventi in presenza",
       "eventCityRequired": "La città è richiesta per gli eventi in presenza",
-      "videoLinkInvalid": "Il link della videochiamata deve essere un URL valido che inizia con http:// o https://"
+      "videoLinkInvalid": "Il link della videochiamata deve essere un URL valido che inizia con http:// o https://",
+      "learningPointsRequired": "Aggiungi almeno 2 punti, ciascuno con un titolo e una descrizione.",
+      "learningPointIncomplete": "Compila sia il titolo sia la descrizione di un punto, oppure lascialo vuoto."
     },
     "empty": {
       "title": "Nessun servizio ancora",
