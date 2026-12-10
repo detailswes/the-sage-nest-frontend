@@ -650,7 +650,16 @@ const BookPage = () => {
     sessionStorage.removeItem('sage_booking_ctx');
     if (locationState?.restore) {
       const { expert, service, format: fmt } = locationState.restore;
-      if (expert && service) setStep(STEPS.SLOT);
+      if (expert && service) {
+        if (service.cluster === 'EVENT') {
+          // An event has one fixed date/time — coming back from checkout must
+          // never land on the time picker. Re-enter at Details with the slot set.
+          setSelectedSlot({ start: service.event_starts_at });
+          setStep(user ? STEPS.DETAILS : STEPS.ACCOUNT);
+        } else {
+          setStep(STEPS.SLOT);
+        }
+      }
       if (fmt) setSelectedFormat(fmt);
       return;
     }
@@ -1062,7 +1071,7 @@ const BookPage = () => {
 
     return (
       <div>
-        <button onClick={() => setStep(STEPS.SLOT)}
+        <button onClick={() => (isEventBooking ? window.location.assign(effectiveReturnUrl) : setStep(STEPS.SLOT))}
           className="flex items-center gap-1 text-sm text-[#5e6d5b] hover:text-[#445446] mb-4 transition-colors font-medium">
           <ChevronLeftIcon className="w-4 h-4" />
           {t('accountStep.back')}
