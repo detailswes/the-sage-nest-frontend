@@ -39,7 +39,7 @@
   },
   "upcomingAppointments": {
     "title": "Appuntamenti futuri",
-    "subtitle": "Le tue prossime sessioni con i genitori.",
+    "subtitle": "Le tue prossime sessioni e i tuoi eventi.",
     "loadError": "Impossibile caricare gli appuntamenti.",
     "cancelError": "Impossibile cancellare l'appuntamento. Riprova.",
     "empty": {
@@ -79,6 +79,33 @@
       "minutes": "{{count}} min",
       "hours": "{{h}}h",
       "hoursMinutes": "{{h}}h {{m}}min"
+    },
+    "tabs": {
+      "sessions": "Sessioni",
+      "events": "Eventi"
+    },
+    "events": {
+      "empty": "Nessun evento in programma.",
+      "loadError": "Impossibile caricare gli eventi.",
+      "noAttendees": "Nessuno ha ancora prenotato.",
+      "spots": "{{booked}} di {{capacity}} posti prenotati",
+      "cancelled": "Cancellato",
+      "cancelAttendeeBtn": "Cancella",
+      "cancelAttendeeTitle": "Cancellare questa prenotazione?",
+      "keepAttendeeBtn": "Mantieni prenotazione",
+      "status": {
+        "CONFIRMED": "Confermato",
+        "PENDING_PAYMENT": "Pagamento in attesa",
+        "CANCELLED": "Cancellato",
+        "REFUNDED": "Rimborsato"
+      },
+      "cancelEventBtn": "Cancella evento",
+      "cancelEventConfirm": "Cancellare questo evento?",
+      "cancelEventMessage": "Ogni partecipante verrà rimborsato e notificato. Questa azione non può essere annullata.",
+      "reasonLabel": "Messaggio per i partecipanti (facoltativo)",
+      "reasonPlaceholder": "Fai sapere ai partecipanti perché l'evento è stato cancellato",
+      "cancelEventSuccess": "Evento cancellato e partecipanti rimborsati.",
+      "cancelEventFailed": "Impossibile cancellare l'evento."
     }
   },
   "profile": {
@@ -445,8 +472,7 @@
       "deleteFailed": "Impossibile eliminare il servizio.",
       "reorderFailed": "Impossibile salvare il nuovo ordine.",
       "updateFailed": "Impossibile aggiornare il servizio.",
-      "saveFailed": "Impossibile salvare il servizio.",
-      "cancelEventFailed": "Impossibile cancellare l'evento."
+      "saveFailed": "Impossibile salvare il servizio."
     },
     "form": {
       "addTitle": "Aggiungi nuovo servizio",
@@ -569,23 +595,7 @@
       "capacityLabel_one": "{{count}} posto",
       "capacityLabel_other": "{{count}} posti",
       "videoLinkSet": "link video aggiunto",
-      "videoLinkMissing": "link video mancante",
-      "attendeesBtn": "Visualizza partecipanti",
-      "cancelEventBtn": "Cancella evento",
-      "attendeesTitle": "Partecipanti",
-      "attendeesCount": "{{count}} di {{capacity}} posti prenotati",
-      "attendeesEmpty": "Nessuno ha ancora prenotato.",
-      "attendeeStatus": {
-        "CONFIRMED": "Confermato",
-        "PENDING_PAYMENT": "Pagamento in attesa",
-        "CANCELLED": "Cancellato",
-        "REFUNDED": "Rimborsato"
-      },
-      "cancelEventConfirm": "Cancellare questo evento?",
-      "cancelEventMessage": "Ogni partecipante verrà rimborsato e notificato. Questa azione non può essere annullata.",
-      "cancelEventReasonLabel": "Messaggio per i partecipanti (facoltativo)",
-      "cancelEventReasonPlaceholder": "Fai sapere ai partecipanti perché l'evento è stato cancellato",
-      "cancelEventSuccess": "Evento cancellato e partecipanti rimborsati."
+      "videoLinkMissing": "link video mancante"
     },
     "savedAsDraft": {
       "title": "Inviato in revisione",
@@ -598,6 +608,13 @@
     "currencyMismatch": {
       "body": "La valuta del tuo account è cambiata da {{from}} a {{to}}. Questo servizio è stato disattivato perché il prezzo non viene riportato automaticamente: rivedi il prezzo qui sotto in {{to}} e salva per ripubblicarlo.",
       "badgeHint": "Attualmente prezzato in {{currency}}, che non corrisponde più alla valuta del tuo account. Modifica e salva per ripubblicare."
+    },
+    "deleteBlocked": {
+      "title": "Non è possibile eliminarlo",
+      "reason": "Ci sono prenotazioni di genitori, e queste prenotazioni e i relativi pagamenti devono essere conservati.",
+      "howTo": "Per annullarlo, cancella l'evento o gli appuntamenti in Appuntamenti futuri, così i genitori vengono rimborsati e avvisati. Per bloccare solo le nuove prenotazioni, rendilo inattivo.",
+      "close": "Chiudi",
+      "goToAppointments": "Vai agli appuntamenti"
     }
   },
   "availability": {
