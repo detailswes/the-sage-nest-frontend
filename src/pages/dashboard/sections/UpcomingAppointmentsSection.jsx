@@ -1,17 +1,22 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import toast from 'react-hot-toast';
 import {
   useGetUpcomingAppointmentsQuery,
   useMarkSessionLinkSentMutation,
   useExpertCancelBookingMutation,
   useMarkBookingCompleteMutation,
   useSaveExpertNoteMutation,
+  useGetExpertEventsQuery,
+  useCancelEventMutation,
 } from '../../../api/bookingApi';
 import {
   CalendarCheckIcon, UserIcon, EnvelopeIcon, BriefcaseIcon, LinkIcon,
 } from '../../../assets/icons';
 import BookingInvoicingInfo from '../../../components/booking/BookingInvoicingInfo';
 import BookingDetailSheet from '../../../components/booking/BookingDetailSheet';
+import ConfirmModal from '../../../components/ConfirmModal';
+import { isEventBooking } from '../../../utils/bookingDisplay';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 function formatAppointmentDate(isoString, lng = 'en') {
@@ -46,7 +51,9 @@ const CancelModal = ({ booking, onConfirm, onDismiss, cancelling }) => {
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40">
       <div className="bg-white rounded-2xl border-2 border-[#c5ceba] shadow-xl w-full max-w-md p-6">
         <h3 className="text-base font-semibold text-[#1F2933] mb-2">
-          {t('upcomingAppointments.cancelModal.title')}
+          {isEventBooking(booking)
+            ? t('upcomingAppointments.events.cancelAttendeeTitle')
+            : t('upcomingAppointments.cancelModal.title')}
         </h3>
         <p className="text-sm text-gray-500 mb-1">
           <span className="font-medium text-[#1F2933]">{booking.parent?.name}</span>
@@ -67,7 +74,9 @@ const CancelModal = ({ booking, onConfirm, onDismiss, cancelling }) => {
             disabled={cancelling}
             className="flex-1 px-4 py-2.5 text-sm font-medium text-[#5e6d5b] bg-white border border-[#c5ceba] rounded-lg hover:bg-[#dfe2d7]/50 transition-colors disabled:opacity-50"
           >
-            {t('upcomingAppointments.cancelModal.keepBtn')}
+            {isEventBooking(booking)
+              ? t('upcomingAppointments.events.keepAttendeeBtn')
+              : t('upcomingAppointments.cancelModal.keepBtn')}
           </button>
           <button
             onClick={onConfirm}
@@ -289,6 +298,144 @@ const AppointmentCard = ({ booking, onCancelRequest, onViewDetails }) => {
   );
 };
 
+// ─── Events ───────────────────────────────────────────────────────────────────
+const LIVE_STATUSES = ['PENDING', 'PENDING_PAYMENT', 'CONFIRMED'];
+const STATUS_BADGE_CLS = {
+  CONFIRMED: 'bg-green-100 text-green-700',
+  PENDING_PAYMENT: 'bg-amber-100 text-amber-700',
+  CANCELLED: 'bg-gray-100 text-gray-500',
+  REFUNDED: 'bg-gray-100 text-gray-500',
+};
+
+const EventCard = ({ event, onCancelAttendee, onCancelEvent, onViewDetails }) => {
+  const { t, i18n } = useTranslation('expertDashboard');
+  const lng = i18n.language;
+  const live = event.bookings.filter((b) => LIVE_STATUSES.includes(b.status));
+  const isCancelled = !event.is_active && live.length === 0 && event.bookings.some((b) => b.status === 'REFUNDED');
+
+  return (
+    <div className="bg-white rounded-2xl border-2 border-[#c5ceba] overflow-hidden">
+      <div className="flex items-center justify-between gap-3 px-4 py-3 bg-[#445446]">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold text-white">
+            {formatAppointmentDate(event.event_starts_at, lng)} · {formatAppointmentTime(event.event_starts_at, lng)}
+          </p>
+          <p className="text-sm font-bold text-white mt-0.5 truncate">{event.title}</p>
+        </div>
+        <span className="flex-shrink-0 text-xs font-medium px-2.5 py-1 rounded-full bg-white text-[#445446]">
+          {isCancelled
+            ? t('upcomingAppointments.events.cancelled')
+            : event.format === 'ONLINE' ? t('upcomingAppointments.card.online') : t('upcomingAppointments.card.inPerson')}
+        </span>
+      </div>
+
+      <div className="px-4 py-3">
+        <p className="text-xs text-gray-400 mb-2">
+          {t('upcomingAppointments.events.spots', { booked: live.length, capacity: event.capacity ?? '—' })}
+        </p>
+        {event.bookings.length === 0 ? (
+          <p className="text-sm text-gray-400 py-3 text-center">{t('upcomingAppointments.events.noAttendees')}</p>
+        ) : (
+          <ul className="divide-y divide-gray-100">
+            {event.bookings.map((b) => (
+                <li key={b.id} className="flex items-center gap-3 py-2.5">
+                  <button type="button" onClick={() => onViewDetails(b)}
+                    className="flex-1 min-w-0 text-left rounded-lg px-1 hover:bg-[#F5F7F5] transition-colors">
+                    <p className="text-sm font-medium text-[#1F2933] truncate">{b.parent?.name || '—'}</p>
+                    <p className="text-xs text-gray-400 truncate">{b.parent?.email}</p>
+                  </button>
+                  <span className={`flex-shrink-0 px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_BADGE_CLS[b.status] || 'bg-gray-100 text-gray-500'}`}>
+                    {t('upcomingAppointments.events.status.' + b.status, b.status)}
+                  </span>
+                  {['CONFIRMED', 'PENDING_PAYMENT'].includes(b.status) && (
+                    <button type="button" onClick={() => onCancelAttendee(b)}
+                      className="flex-shrink-0 text-xs font-medium text-red-600 border border-red-200 hover:bg-red-50 px-2.5 py-1 rounded-lg transition-colors">
+                      {t('upcomingAppointments.events.cancelAttendeeBtn')}
+                    </button>
+                  )}
+                </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      {!isCancelled && (
+        <div className="px-4 pb-4">
+          <button type="button" onClick={() => onCancelEvent(event)}
+            className="w-full text-xs font-medium text-red-600 border border-red-200 bg-white hover:bg-red-50 py-2 rounded-lg transition-colors">
+            {t('upcomingAppointments.events.cancelEventBtn')}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const EventsPanel = ({ onCancelAttendee, onViewDetails }) => {
+  const { t } = useTranslation('expertDashboard');
+  const { data: events = [], isLoading, isError } = useGetExpertEventsQuery(undefined, { refetchOnMountOrArgChange: true });
+  const [cancelEvent, { isLoading: cancellingEvent }] = useCancelEventMutation();
+  const [target, setTarget] = useState(null);
+  const [reason, setReason] = useState('');
+
+  const close = () => { setTarget(null); setReason(''); };
+  const confirm = async () => {
+    try {
+      const res = await cancelEvent({ serviceId: target.id, reason }).unwrap();
+      if (res.failed) toast.error(t('upcomingAppointments.events.cancelEventFailed'));
+      else toast.success(t('upcomingAppointments.events.cancelEventSuccess'));
+    } catch (err) {
+      toast.error(err?.data?.error || t('upcomingAppointments.events.cancelEventFailed'));
+    }
+    close();
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-20">
+        <div className="w-8 h-8 rounded-full border-2 border-[#445446] border-t-transparent animate-spin" />
+      </div>
+    );
+  }
+  if (isError) return <p className="text-sm text-red-600">{t('upcomingAppointments.events.loadError')}</p>;
+
+  return (
+    <div className="space-y-4">
+      {events.length === 0 && (
+        <div className="bg-white rounded-2xl border-2 border-[#c5ceba] py-16 text-center">
+          <p className="text-sm font-semibold text-[#445446]">{t('upcomingAppointments.events.empty')}</p>
+        </div>
+      )}
+      {events.map((event) => (
+        <EventCard key={event.id} event={event} onCancelEvent={setTarget}
+          onCancelAttendee={onCancelAttendee} onViewDetails={onViewDetails} />
+      ))}
+
+      <ConfirmModal
+        open={!!target}
+        title={t('upcomingAppointments.events.cancelEventConfirm')}
+        message={t('upcomingAppointments.events.cancelEventMessage')}
+        confirmLabel={t('upcomingAppointments.events.cancelEventBtn')}
+        loading={cancellingEvent}
+        onClose={close}
+        onConfirm={confirm}
+      >
+        <div className="mb-4 text-left">
+          <label className="block text-xs font-medium text-gray-600 mb-1.5">{t('upcomingAppointments.events.reasonLabel')}</label>
+          <textarea
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            placeholder={t('upcomingAppointments.events.reasonPlaceholder')}
+            rows={3}
+            maxLength={500}
+            className="w-full px-3 py-2 rounded-lg border border-[#E4E7E4] text-sm focus:outline-none focus:ring-2 focus:ring-[#445446]/30"
+          />
+        </div>
+      </ConfirmModal>
+    </div>
+  );
+};
+
 // ─── Main component ───────────────────────────────────────────────────────────
 const UpcomingAppointmentsSection = () => {
   const { t } = useTranslation('expertDashboard');
@@ -298,6 +445,7 @@ const UpcomingAppointmentsSection = () => {
     useExpertCancelBookingMutation();
   const [cancelTarget, setCancelTarget] = useState(null);
   const [detailBooking, setDetailBooking] = useState(null);
+  const [tab, setTab] = useState('sessions');
 
   const handleCancelConfirm = async () => {
     if (!cancelTarget) return;
@@ -348,7 +496,20 @@ const UpcomingAppointmentsSection = () => {
         </div>
       )}
 
-      {appointments.length === 0 ? (
+      <div role="tablist" className="flex gap-1 mb-5 border-b border-[#c5ceba]">
+        {['sessions', 'events'].map((key) => (
+          <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => setTab(key)}
+            className={`px-4 py-2 text-sm font-semibold border-b-2 -mb-px transition-colors ${
+              tab === key ? 'border-[#445446] text-[#445446]' : 'border-transparent text-gray-400 hover:text-[#445446]'
+            }`}>
+            {t('upcomingAppointments.tabs.' + key)}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'events' ? (
+        <EventsPanel onCancelAttendee={setCancelTarget} onViewDetails={setDetailBooking} />
+      ) : appointments.length === 0 ? (
         <div className="bg-white rounded-2xl border-2 border-[#c5ceba] flex flex-col items-center justify-center py-16 text-center">
           <div className="w-12 h-12 rounded-full bg-[#dfe2d7]/50 flex items-center justify-center mb-3">
             <CalendarCheckIcon />

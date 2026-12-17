@@ -39,7 +39,7 @@
   },
   "upcomingAppointments": {
     "title": "Upcoming Appointments",
-    "subtitle": "Your next scheduled sessions with parents.",
+    "subtitle": "Your upcoming sessions and events.",
     "loadError": "Failed to load appointments.",
     "cancelError": "Failed to cancel the appointment. Please try again.",
     "empty": {
@@ -79,6 +79,33 @@
       "minutes": "{{count}} min",
       "hours": "{{h}}h",
       "hoursMinutes": "{{h}}h {{m}}min"
+    },
+    "tabs": {
+      "sessions": "Sessions",
+      "events": "Events"
+    },
+    "events": {
+      "empty": "No upcoming events.",
+      "loadError": "Failed to load events.",
+      "noAttendees": "No one has booked yet.",
+      "spots": "{{booked}} of {{capacity}} spots booked",
+      "cancelled": "Cancelled",
+      "cancelAttendeeBtn": "Cancel",
+      "cancelAttendeeTitle": "Cancel this booking?",
+      "keepAttendeeBtn": "Keep booking",
+      "status": {
+        "CONFIRMED": "Confirmed",
+        "PENDING_PAYMENT": "Payment pending",
+        "CANCELLED": "Cancelled",
+        "REFUNDED": "Refunded"
+      },
+      "cancelEventBtn": "Cancel event",
+      "cancelEventConfirm": "Cancel this event?",
+      "cancelEventMessage": "Every attendee will be refunded and notified. This can't be undone.",
+      "reasonLabel": "Message to attendees (optional)",
+      "reasonPlaceholder": "Let attendees know why the event was cancelled",
+      "cancelEventSuccess": "Event cancelled and attendees refunded.",
+      "cancelEventFailed": "Failed to cancel event."
     }
   },
   "profile": {
@@ -445,8 +472,7 @@
       "deleteFailed": "Failed to delete service.",
       "reorderFailed": "Failed to save new order.",
       "updateFailed": "Failed to update service.",
-      "saveFailed": "Failed to save service.",
-      "cancelEventFailed": "Failed to cancel event."
+      "saveFailed": "Failed to save service."
     },
     "form": {
       "addTitle": "Add New Service",
@@ -569,23 +595,7 @@
       "capacityLabel_one": "{{count}} spot",
       "capacityLabel_other": "{{count}} spots",
       "videoLinkSet": "video link added",
-      "videoLinkMissing": "video link missing",
-      "attendeesBtn": "View attendees",
-      "cancelEventBtn": "Cancel event",
-      "attendeesTitle": "Attendees",
-      "attendeesCount": "{{count}} of {{capacity}} spots booked",
-      "attendeesEmpty": "No one has booked yet.",
-      "attendeeStatus": {
-        "CONFIRMED": "Confirmed",
-        "PENDING_PAYMENT": "Payment pending",
-        "CANCELLED": "Cancelled",
-        "REFUNDED": "Refunded"
-      },
-      "cancelEventConfirm": "Cancel this event?",
-      "cancelEventMessage": "Every attendee will be refunded and notified. This can't be undone.",
-      "cancelEventReasonLabel": "Message to attendees (optional)",
-      "cancelEventReasonPlaceholder": "Let attendees know why the event was cancelled",
-      "cancelEventSuccess": "Event cancelled and attendees refunded."
+      "videoLinkMissing": "video link missing"
     },
     "savedAsDraft": {
       "title": "Submitted for review",
@@ -598,6 +608,13 @@
     "currencyMismatch": {
       "body": "Your account currency changed from {{from}} to {{to}}. This service was unpublished so its price isn't carried over automatically — review the price below in {{to}} and save to republish.",
       "badgeHint": "Currently priced in {{currency}}, which no longer matches your account currency. Edit and save to republish."
+    },
+    "deleteBlocked": {
+      "title": "This can't be deleted",
+      "reason": "Parents have booked it, and those bookings and payment records must be kept.",
+      "howTo": "To call it off, cancel the event or appointments under Upcoming Appointments, so parents are refunded and told. To stop new bookings only, switch it to inactive.",
+      "close": "Close",
+      "goToAppointments": "Go to appointments"
     }
   },
   "availability": {

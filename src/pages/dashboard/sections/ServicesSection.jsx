@@ -12,9 +12,8 @@ import {
 import ConfirmModal from '../../../components/ConfirmModal';
 import {
   EditIcon, TrashIcon, PowerIcon, ChevronUpIcon, ChevronDownIcon, CopyIcon,
-  NavUsersIcon, XCircleFilledIcon,
 } from '../../../assets/icons';
-import { useGetEventAttendeesQuery, useCancelEventMutation } from '../../../api/bookingApi';
+import { Link } from 'react-router-dom';
 import CenteredDateInput from '../../../components/CenteredDateInput';
 import TimeSelect from '../../../components/calendar/TimeSelect';
 import {
@@ -263,10 +262,7 @@ const ServicesSection = () => {
   const [deletingId, setDeletingId]     = useState(null);
   const [togglingId, setTogglingId]     = useState(null);
   const [deleteModal, setDeleteModal]   = useState({ open: false, id: null });
-  const [attendeesModalId, setAttendeesModalId] = useState(null);
-  const [cancelEventModal, setCancelEventModal] = useState({ open: false, id: null });
-  const [cancelEventReason, setCancelEventReason] = useState('');
-  const [cancelEventMutation, { isLoading: cancellingEvent }] = useCancelEventMutation();
+  const [deleteBlocked, setDeleteBlocked] = useState(false);
 
   // "In Review" default: a new expert's first-ever service always starts
   // there, so it's the more useful landing tab.
@@ -590,19 +586,11 @@ const ServicesSection = () => {
     setDeletingId(id);
     try {
       await deleteService(id).unwrap();
-    } catch {
-      toast.error(t('services.errors.deleteFailed'));
+    } catch (err) {
+      if (err?.data?.code === 'HAS_BOOKINGS') setDeleteBlocked(true);
+      else toast.error(t('services.errors.deleteFailed'));
     } finally {
       setDeletingId(null);
-    }
-  };
-
-  const handleCancelEvent = async (id, reason) => {
-    try {
-      await cancelEventMutation({ serviceId: id, reason }).unwrap();
-      toast.success(t('services.card.cancelEventSuccess'));
-    } catch (err) {
-      toast.error(err?.data?.error || t('services.errors.cancelEventFailed'));
     }
   };
 
@@ -1301,18 +1289,6 @@ const ServicesSection = () => {
                         className="p-2 text-gray-400 hover:text-amber-500 hover:bg-amber-50 rounded-lg transition-colors disabled:opacity-40 disabled:hover:text-gray-400 disabled:hover:bg-transparent">
                         {togglingId === svc.id ? <Spinner /> : <PowerIcon />}
                       </button>
-                      {svc.cluster === 'EVENT' && svc.review_status === 'APPROVED' && (
-                        <>
-                          <button onClick={() => setAttendeesModalId(svc.id)} title={t('services.card.attendeesBtn')}
-                            className="p-2 text-gray-400 hover:text-[#445446] hover:bg-[#445446]/10 rounded-lg transition-colors">
-                            <NavUsersIcon />
-                          </button>
-                          <button onClick={() => setCancelEventModal({ open: true, id: svc.id })} title={t('services.card.cancelEventBtn')}
-                            className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors">
-                            <XCircleFilledIcon className="w-4 h-4" />
-                          </button>
-                        </>
-                      )}
                       <button onClick={() => openDuplicate(svc)} title="Duplicate"
                         className="p-2 text-gray-400 hover:text-indigo-500 hover:bg-indigo-50 rounded-lg transition-colors">
                         <CopyIcon />
@@ -1373,113 +1349,28 @@ const ServicesSection = () => {
         onConfirm={() => { handleDelete(deleteModal.id); setDeleteModal({ open: false, id: null }); }}
       />
 
-      <ConfirmModal
-        open={cancelEventModal.open}
-        title={t('services.card.cancelEventConfirm')}
-        message={t('services.card.cancelEventMessage')}
-        confirmLabel={t('services.card.cancelEventBtn')}
-        loading={cancellingEvent}
-        onClose={() => { setCancelEventModal({ open: false, id: null }); setCancelEventReason(''); }}
-        onConfirm={() => {
-          handleCancelEvent(cancelEventModal.id, cancelEventReason);
-          setCancelEventModal({ open: false, id: null });
-          setCancelEventReason('');
-        }}
-      >
-        <div className="mb-4 text-left">
-          <label className="block text-xs font-medium text-gray-600 mb-1.5">{t('services.card.cancelEventReasonLabel')}</label>
-          <textarea
-            value={cancelEventReason}
-            onChange={(e) => setCancelEventReason(e.target.value)}
-            placeholder={t('services.card.cancelEventReasonPlaceholder')}
-            rows={3}
-            maxLength={500}
-            className="w-full px-3 py-2 rounded-lg border border-[#E4E7E4] text-sm focus:outline-none focus:ring-2 focus:ring-[#445446]/30"
-          />
-        </div>
-      </ConfirmModal>
-
-      {attendeesModalId && (
-        <EventAttendeesModal
-          serviceId={attendeesModalId}
-          lng={lng}
-          t={t}
-          onClose={() => setAttendeesModalId(null)}
-        />
-      )}
-    </div>
-  );
-};
-
-// Expert-only attendee list for one event — attendees never see each other,
-// so this is deliberately not reachable from anywhere a parent can view.
-const STATUS_BADGE_CLS = {
-  CONFIRMED: 'bg-green-100 text-green-700',
-  PENDING_PAYMENT: 'bg-amber-100 text-amber-700',
-  CANCELLED: 'bg-gray-100 text-gray-500',
-  REFUNDED: 'bg-gray-100 text-gray-500',
-};
-const EventAttendeesModal = ({ serviceId, lng, t, onClose }) => {
-  const { data, isLoading, isError } = useGetEventAttendeesQuery(serviceId);
-
-  return (
-    <div
-      className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm"
-      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
-    >
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 max-h-[80vh] flex flex-col">
-        <div className="flex items-start justify-between mb-4">
-          <div>
-            <h3 className="text-base font-semibold text-[#1F2933]">{t('services.card.attendeesTitle')}</h3>
-            {data?.service?.title && <p className="text-xs text-gray-400 mt-0.5">{data.service.title}</p>}
-          </div>
-          <button onClick={onClose} className="p-1 text-gray-400 hover:text-gray-600 rounded-lg transition-colors">
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
-          </button>
-        </div>
-
-        {isLoading && (
-          <div className="flex items-center justify-center py-10">
-            <div className="w-6 h-6 rounded-full border-2 border-[#445446] border-t-transparent animate-spin" />
-          </div>
-        )}
-        {isError && (
-          <p className="text-sm text-red-500 py-6 text-center">{t('services.errors.loadFailed')}</p>
-        )}
-        {data && (
-          <>
-            <p className="text-xs text-gray-400 mb-3">
-              {t('services.card.attendeesCount', {
-                count: data.attendees.filter((a) => ['CONFIRMED', 'PENDING_PAYMENT'].includes(a.status)).length,
-                capacity: data.service.capacity,
-              })}
-            </p>
-            <div className="overflow-y-auto flex-1 -mx-2">
-              {data.attendees.length === 0 ? (
-                <p className="text-sm text-gray-400 text-center py-8">{t('services.card.attendeesEmpty')}</p>
-              ) : (
-                <table className="w-full text-sm">
-                  <tbody>
-                    {data.attendees.map((a) => (
-                      <tr key={a.id} className="border-b border-gray-100 last:border-0">
-                        <td className="px-2 py-2.5">
-                          <p className="font-medium text-[#1F2933]">{a.parent.name}</p>
-                          <p className="text-xs text-gray-400">{a.parent.email}</p>
-                        </td>
-                        <td className="px-2 py-2.5 text-right">
-                          <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_BADGE_CLS[a.status] || 'bg-gray-100 text-gray-500'}`}>
-                            {t('services.card.attendeeStatus.' + a.status, a.status)}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
+      {deleteBlocked && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm"
+          onClick={(e) => { if (e.target === e.currentTarget) setDeleteBlocked(false); }}
+        >
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
+            <h3 className="text-base font-semibold text-[#1F2933] mb-2">{t('services.deleteBlocked.title')}</h3>
+            <p className="text-sm text-gray-600 mb-3">{t('services.deleteBlocked.reason')}</p>
+            <p className="text-sm text-gray-600 mb-5">{t('services.deleteBlocked.howTo')}</p>
+            <div className="flex gap-3">
+              <button type="button" onClick={() => setDeleteBlocked(false)}
+                className="flex-1 py-2.5 px-4 rounded-lg border border-[#E4E7E4] text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors">
+                {t('services.deleteBlocked.close')}
+              </button>
+              <Link to="../appointments" relative="path"
+                className="flex-1 text-center py-2.5 px-4 rounded-lg bg-[#445446] text-white text-sm font-medium hover:bg-[#3a4a3b] transition-colors">
+                {t('services.deleteBlocked.goToAppointments')}
+              </Link>
             </div>
-          </>
-        )}
-      </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -4,7 +4,7 @@ import axiosBaseQuery from '../store/baseQuery';
 export const bookingApi = createApi({
   reducerPath: 'bookingApi',
   baseQuery: axiosBaseQuery,
-  tagTypes: ['Booking', 'UpcomingAppointment', 'PastAppointment', 'CalendarBooking', 'SlotLock', 'EventAttendees'],
+  tagTypes: ['Booking', 'UpcomingAppointment', 'PastAppointment', 'CalendarBooking', 'SlotLock', 'ExpertEvents'],
   endpoints: (builder) => ({
 
     // ─── Parent booking flow ───────────────────────────────────────────────────
@@ -81,7 +81,7 @@ export const bookingApi = createApi({
     }),
     expertCancelBooking: builder.mutation({
       query: (id) => ({ url: `/bookings/${id}/expert-cancel`, method: 'POST' }),
-      invalidatesTags: (result, error, id) => ['Booking', { type: 'Booking', id }, 'UpcomingAppointment', 'CalendarBooking'],
+      invalidatesTags: (result, error, id) => ['Booking', { type: 'Booking', id }, 'UpcomingAppointment', 'CalendarBooking', 'ExpertEvents'],
     }),
     verifyPayment: builder.mutation({
       query: (id) => ({ url: `/bookings/${id}/verify-payment`, method: 'POST' }),
@@ -114,15 +114,14 @@ export const bookingApi = createApi({
     }),
 
     // ─── Events ─────────────────────────────────────────────────────────────────
-    getEventAttendees: builder.query({
-      query: (serviceId) => ({ url: `/bookings/events/${serviceId}/attendees` }),
-      providesTags: (result, error, serviceId) => [{ type: 'EventAttendees', id: serviceId }],
+    getExpertEvents: builder.query({
+      query: () => ({ url: '/bookings/events' }),
+      providesTags: ['ExpertEvents'],
     }),
+    // arg: { serviceId, reason? }
     cancelEvent: builder.mutation({
-      query: ({ serviceId, reason } = {}) => ({ url: `/bookings/events/${serviceId}/cancel`, method: 'POST', body: { reason } }),
-      invalidatesTags: (result, error, { serviceId } = {}) => [
-        'Booking', 'UpcomingAppointment', 'CalendarBooking', { type: 'EventAttendees', id: serviceId },
-      ],
+      query: ({ serviceId, reason } = {}) => ({ url: `/bookings/events/${serviceId}/cancel`, method: 'POST', data: { reason } }),
+      invalidatesTags: ['Booking', 'UpcomingAppointment', 'CalendarBooking', 'ExpertEvents'],
     }),
   }),
 });
@@ -147,6 +146,6 @@ export const {
   useLockSlotMutation,
   useReleaseLockMutation,
   useNotifyImLateMutation,
-  useGetEventAttendeesQuery,
+  useGetExpertEventsQuery,
   useCancelEventMutation,
 } = bookingApi;
