@@ -399,7 +399,10 @@ const EventsPanel = ({ onCancelAttendee, onViewDetails }) => {
   }
   if (isError) return <p className="text-sm text-red-600">{t('upcomingAppointments.events.loadError')}</p>;
 
+  // The modal sits outside the space-y list: its top margin would otherwise
+  // push the fixed overlay down and leave a gap.
   return (
+    <>
     <div className="space-y-4">
       {events.length === 0 && (
         <div className="bg-white rounded-2xl border-2 border-[#c5ceba] py-16 text-center">
@@ -410,6 +413,7 @@ const EventsPanel = ({ onCancelAttendee, onViewDetails }) => {
         <EventCard key={event.id} event={event} onCancelEvent={setTarget}
           onCancelAttendee={onCancelAttendee} onViewDetails={onViewDetails} />
       ))}
+    </div>
 
       <ConfirmModal
         open={!!target}
@@ -432,7 +436,7 @@ const EventsPanel = ({ onCancelAttendee, onViewDetails }) => {
           />
         </div>
       </ConfirmModal>
-    </div>
+    </>
   );
 };
 
