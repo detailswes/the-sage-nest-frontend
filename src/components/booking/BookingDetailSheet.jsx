@@ -29,7 +29,7 @@ const BookingDetailSheet = ({ booking, onClose, role = 'parent' }) => {
   const isExpertView = role === 'expert';
   const isEvent      = isEventBooking(booking);
 
-  const ref        = `SN-${new Date(booking.created_at).getFullYear()}-${String(booking.id).padStart(5, '0')}`;
+  const ref        = `#SN-${booking.id}`; // matches the ref in emails and the rating form link
   const currency   = booking.currency || 'EUR';
   const counterpartName = isExpertView
     ? (booking.parent?.name || '—')
