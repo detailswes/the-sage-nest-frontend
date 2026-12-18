@@ -34,8 +34,8 @@ function formatDuration(mins, t) {
 }
 
 function bookingRef(booking) {
-  const year = new Date(booking.created_at).getFullYear();
-  return `SN-${year}-${String(booking.id).padStart(5, '0')}`;
+  // Same format as the backend's formatBookingRef (emails, rating form link).
+  return `#SN-${booking.id}`;
 }
 
 // ─── Status icons / banners ───────────────────────────────────────────────────
