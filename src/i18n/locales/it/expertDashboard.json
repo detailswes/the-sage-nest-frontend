@@ -541,7 +541,8 @@
       "babyWelcomeLabel": "Neonati benvenuti",
       "babyWelcomeHint": "Attiva se i genitori possono portare il neonato all'evento.",
       "strollerAccessLabel": "Accesso con passeggino",
-      "strollerAccessHint": "Attiva se il luogo è raggiungibile con il passeggino."
+      "strollerAccessHint": "Attiva se il luogo è raggiungibile con il passeggino.",
+      "eventLockedNotice": "Questo evento ha già delle prenotazioni, quindi data, orario, formato e luogo non possono essere modificati. Per cambiarli, cancella l'evento in Appuntamenti futuri (tutti vengono rimborsati e avvisati) e poi creane uno nuovo."
     },
     "validation": {
       "titleRequired": "Il titolo è obbligatorio",

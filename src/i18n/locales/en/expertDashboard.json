@@ -541,7 +541,8 @@
       "babyWelcomeLabel": "Babies welcome",
       "babyWelcomeHint": "Turn on if parents can bring their baby to the event.",
       "strollerAccessLabel": "Stroller access",
-      "strollerAccessHint": "Turn on if the venue can be reached with a stroller."
+      "strollerAccessHint": "Turn on if the venue can be reached with a stroller.",
+      "eventLockedNotice": "This event already has bookings, so its date, time, format and venue can't be changed. To change them, cancel the event under Upcoming Appointments (everyone is refunded and notified), then create a new one."
     },
     "validation": {
       "titleRequired": "Title is required",

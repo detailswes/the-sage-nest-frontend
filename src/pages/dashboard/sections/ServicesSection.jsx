@@ -263,6 +263,8 @@ const ServicesSection = () => {
   const [togglingId, setTogglingId]     = useState(null);
   const [deleteModal, setDeleteModal]   = useState({ open: false, id: null });
   const [deleteBlocked, setDeleteBlocked] = useState(false);
+  // Live bookings on the event being edited — once there are any, its date, time, format and venue are locked.
+  const [editingLiveBookings, setEditingLiveBookings] = useState(0);
 
   // "In Review" default: a new expert's first-ever service always starts
   // there, so it's the more useful landing tab.
@@ -363,6 +365,7 @@ const ServicesSection = () => {
   };
 
   const isEventForm = form.cluster === 'EVENT';
+  const eventLocked = !!editingId && isEventForm && editingLiveBookings > 0;
   // The profile's delivery mode locks Format for 1:1 services only — events pick
   // Online / In-person per event.
   const formatLocked = !!lockedFormat && !isEventForm;
@@ -458,6 +461,7 @@ const ServicesSection = () => {
   const openDuplicate = (svc) => {
     if (!currencyConfirmed) return;
     setEditingId(null);
+    setEditingLiveBookings(0);
     setIsDuplicating(true);
     setOriginalCurrency(svc.currency || null);
     setForm({
@@ -498,6 +502,7 @@ const ServicesSection = () => {
     // live values.
     const effective = withDraft(svc);
     setEditingId(svc.id);
+    setEditingLiveBookings(svc._count?.bookings || 0);
     setOriginalCurrency(svc.currency || null);
     setForm({
       title:            effective.title,
@@ -784,8 +789,8 @@ const ServicesSection = () => {
                   name="format"
                   value={form.format}
                   onChange={handleChange}
-                  disabled={formatLocked}
-                  className={`${inputClass(!!formErrors.format)} ${formatLocked ? 'opacity-60 cursor-not-allowed bg-gray-50' : ''}`}
+                  disabled={formatLocked || eventLocked}
+                  className={`${inputClass(!!formErrors.format)} ${(formatLocked || eventLocked) ? 'opacity-60 cursor-not-allowed bg-gray-50' : ''}`}
                 >
                   <option value="" disabled>{t('services.form.formatSelect')}</option>
                   {(isEventForm ? EVENT_FORMAT_OPTIONS : FORMAT_OPTIONS).map((o) => (
@@ -816,7 +821,12 @@ const ServicesSection = () => {
             {/* Event details — one-time date/time, spots, and (for in-person) a venue */}
             {isEventForm && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="sm:col-span-2">
+                {eventLocked && (
+                  <p className="sm:col-span-2 px-3 py-2.5 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-700 leading-relaxed">
+                    {t('services.form.eventLockedNotice')}
+                  </p>
+                )}
+                <fieldset disabled={eventLocked} className="sm:col-span-2 min-w-0 m-0 p-0 border-0 disabled:opacity-60">
                   <label className="block text-sm font-medium text-[#1F2933] mb-1.5">
                     {t('services.form.eventDateLabel')} <span className="text-red-400">*</span>
                   </label>
@@ -843,7 +853,7 @@ const ServicesSection = () => {
                     {t('services.form.eventTimezoneHint', { timezone: expertTimezone })}
                   </p>
                   {formErrors.event_starts_at && <p className="mt-1.5 text-xs text-red-500">{formErrors.event_starts_at}</p>}
-                </div>
+                </fieldset>
                 <div>
                   <label className="block text-sm font-medium text-[#1F2933] mb-1.5">
                     {t('services.form.capacityLabel')} <span className="text-red-400">*</span>
@@ -873,7 +883,8 @@ const ServicesSection = () => {
                         value={form.event_venue_name}
                         onChange={handleChange}
                         placeholder={t('services.form.eventVenueNamePlaceholder')}
-                        className={inputClass(!!formErrors.event_venue_name)}
+                        disabled={eventLocked}
+                        className={`${inputClass(!!formErrors.event_venue_name)} ${eventLocked ? 'opacity-60 cursor-not-allowed bg-gray-50' : ''}`}
                       />
                       {formErrors.event_venue_name && <p className="mt-1.5 text-xs text-red-500">{formErrors.event_venue_name}</p>}
                     </div>
@@ -887,7 +898,8 @@ const ServicesSection = () => {
                         value={form.event_address}
                         onChange={handleChange}
                         placeholder={t('services.form.eventAddressPlaceholder')}
-                        className={inputClass(!!formErrors.event_address)}
+                        disabled={eventLocked}
+                        className={`${inputClass(!!formErrors.event_address)} ${eventLocked ? 'opacity-60 cursor-not-allowed bg-gray-50' : ''}`}
                       />
                       {formErrors.event_address && <p className="mt-1.5 text-xs text-red-500">{formErrors.event_address}</p>}
                     </div>
@@ -901,7 +913,8 @@ const ServicesSection = () => {
                         value={form.event_postcode}
                         onChange={handleChange}
                         placeholder={t('services.form.eventPostcodePlaceholder')}
-                        className={inputClass(!!formErrors.event_postcode)}
+                        disabled={eventLocked}
+                        className={`${inputClass(!!formErrors.event_postcode)} ${eventLocked ? 'opacity-60 cursor-not-allowed bg-gray-50' : ''}`}
                       />
                       {formErrors.event_postcode && <p className="mt-1.5 text-xs text-red-500">{formErrors.event_postcode}</p>}
                     </div>
@@ -915,7 +928,8 @@ const ServicesSection = () => {
                         value={form.event_city}
                         onChange={handleChange}
                         placeholder={t('services.form.eventCityPlaceholder')}
-                        className={inputClass(!!formErrors.event_city)}
+                        disabled={eventLocked}
+                        className={`${inputClass(!!formErrors.event_city)} ${eventLocked ? 'opacity-60 cursor-not-allowed bg-gray-50' : ''}`}
                       />
                       {formErrors.event_city && <p className="mt-1.5 text-xs text-red-500">{formErrors.event_city}</p>}
                     </div>
