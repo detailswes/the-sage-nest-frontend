@@ -287,7 +287,7 @@ const CertificationsCard = ({ initialData = [] }) => {
                         {t("profile.certs.chooseFile")}
                       </button>
                       <span className="text-xs text-gray-500 truncate">
-                        {editDocName || (c.document_url ? c.document_url.split("/").pop() : t("profile.certs.noFile"))}
+                        {editDocName || (c.document_url ? c.document_url.split("?")[0].split("/").pop() : t("profile.certs.noFile"))}
                       </span>
                     </div>
                     <input

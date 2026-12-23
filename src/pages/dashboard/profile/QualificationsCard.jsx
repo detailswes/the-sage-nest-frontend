@@ -61,7 +61,7 @@ const DocBadge = ({ url }) => {
   if (!url)
     return <span className="text-xs text-gray-400 italic">{t("profile.quals.noDocument")}</span>;
   const full = getDocumentUrl(url);
-  const isPdf = url.toLowerCase().endsWith(".pdf");
+  const isPdf = url.split("?")[0].toLowerCase().endsWith(".pdf");
   return (
     <a
       href={full}
@@ -335,7 +335,7 @@ const QualificationsCard = ({ initialData = [], country = null }) => {
                         {t("profile.quals.chooseFile")}
                       </button>
                       <span className="text-xs text-gray-500 truncate">
-                        {editDocName || (q.document_url ? q.document_url.split("/").pop() : t("profile.quals.noFile"))}
+                        {editDocName || (q.document_url ? q.document_url.split("?")[0].split("/").pop() : t("profile.quals.noFile"))}
                       </span>
                     </div>
                     <input
